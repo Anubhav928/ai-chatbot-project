@@ -1,16 +1,21 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
+import os
+from dotenv import load_dotenv
 import google.generativeai as genai
+
+load_dotenv()
+genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 
 app = FastAPI()
 
-genai.configure(api_key="AIzaSyAJDQ_oxQYIRGRL-W8ktZkR3WDbQHA9cyg")
-model = genai.GenerativeModel('gemini-1.5-flash')
-
+# This defines what the "box" looks like
 class ChatRequest(BaseModel):
     message: str
 
 @app.post("/chat")
-async def chat_with_ai(request: ChatRequest):
-    response = model.generate_content(request.prompt)
+async def chat(request: ChatRequest):
+    model = genai.GenerativeModel("gemini-pro")
+    # We use request.message because that's what the class above defines
+    response = model.generate_content(request.message)
     return {"response": response.text}
